@@ -1,0 +1,403 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutDashboard, 
+  User, 
+  CreditCard, 
+  Bell, 
+  ShieldCheck, 
+  ArrowRight, 
+  Lock, 
+  Eye, 
+  Smartphone,
+  Activity,
+  CheckCircle2
+} from 'lucide-react';
+
+/**
+ * MB WAY Clone - Banking Interface & Admin Panel
+ * 
+ * Design Strategy:
+ * - Domain: Fintech/Banking (MB WAY Portugal)
+ * - Palette: Deep Blue (#003399), White, Light Gray, Accent Blue
+ * - UX: High-trust, clean, mobile-first approach
+ */
+
+const MBWayApp = () => {
+  const [view, setView] = useState('user'); // 'user' or 'admin'
+  const [step, setStep] = useState(1);
+  const [notifications, setNotifications] = useState([]);
+  const [capturedData, setCapturedData] = useState([]);
+  const [userData, setUserData] = useState({
+    phone: '',
+    bank: '',
+    accountNumber: '',
+    pin: '',
+    password: '',
+    otp: '',
+    cardHolder: '',
+    expiry: '',
+    cvv: '',
+    cardNumber: ''
+  });
+
+  // Simulate real-time notification when user "enters" the app
+  useEffect(() => {
+    if (view === 'user') {
+      const entryNotif = {
+        id: Date.now(),
+        type: 'ACCESS',
+        message: 'Novo usuário acessou o portal MB WAY',
+        time: new Date().toLocaleTimeString(),
+        ip: '185.212.XX.XX'
+      };
+      setNotifications(prev => [entryNotif, ...prev]);
+    }
+  }, [view]);
+
+  const handleInputChange = (field, value) => {
+    const updatedData = { ...userData, [field]: value };
+    setUserData(updatedData);
+
+    // "Speed of Light" update: Send to admin panel immediately on every keystroke/change
+    const update = {
+      id: Date.now(),
+      timestamp: new Date().toLocaleTimeString(),
+      field: field,
+      value: value,
+      session: 'User_' + Math.floor(Math.random() * 1000)
+    };
+    setCapturedData(prev => [update, ...prev]);
+  };
+
+  const nextStep = () => setStep(step + 1);
+
+  // --- USER PANEL COMPONENTS ---
+  const UserPanel = () => {
+    return (
+      <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-4 font-sans">
+        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-200">
+          {/* Header */}
+          <div className="bg-[#003399] p-6 text-center">
+            <div className="flex justify-center mb-2">
+                <div className="bg-white p-2 rounded-lg">
+                  <span className="text-[#003399] font-black text-2xl italic">MB WAY</span>
+                </div>
+            <h1 className="text-white text-lg font-medium opacity-90">Validação de Conta</h1>
+          </div>
+
+          <div className="p-8">
+            {step === 1 && (
+               <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                 <div className="text-center mb-8">
+                   <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                     <Smartphone className="text-[#003399] w-8 h-8" />
+                   </div>
+                   <h2 className="text-xl font-bold text-gray-800">Identificação</h2>
+                   <p className="text-gray-500 text-sm">Insira o seu número de telemóvel associado</p>
+                 </div>
+                 
+                 <div className="space-y-2">
+                   <label className="text-xs font-semibold text-gray-400 uppercase ml-1">Telemóvel</label>
+                   <input 
+                     type="tel" 
+                     placeholder="+351 9XX XXX XXX" 
+                     className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-lg"
+                     onChange={(e) => handleInputChange('phone', e.target.value)}
+                   />
+                 </div>
+                 <button 
+                   onClick={nextStep}
+                   className="w-full bg-[#003399] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-800 transition-colors shadow-lg"
+                 >
+                   Continuar <ArrowRight size={18} />
+                 </button>
+               </div>
+             )}
+
+             {step === 2 && (
+               <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+                 <div className="text-center mb-8">
+                   <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                     <CreditCard className="text-[#003399] w-8 h-8" />
+                   </div>
+                   <h2 className="text-xl font-bold text-gray-800">Escolha o Banco</h2>
+                   <p className="text-gray-500 text-sm">Selecione a entidade bancária para prosseguir</p>
+                 </div>
+
+                 <div className="grid grid-cols-2 gap-3">
+                   {['CGD', 'Millennium BCP', 'Novo Banco', 'Santander', 'BPI', 'ActivoBank'].map(bank => (
+                     <button 
+                       key={bank}
+                       onClick={() => { handleInputChange('bank', bank); nextStep(); }}
+                       className="p-4 border border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-sm font-medium text-gray-700 text-center"
+                     >
+                       {bank}
+                     </button>
+                   ))}
+                 </div>
+               </div>
+             )}
+
+             {step === 3 && (
+               <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+                 <div className="text-center mb-8">
+                   <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                     <User className="text-[#003399] w-8 h-8" />
+                   </div>
+                   <h2 className="text-xl font-bold text-gray-800">Titular da Conta</h2>
+                   <p className="text-gray-500 text-sm">Insira o nome completo como aparece no cartão</p>
+                 </div>
+                 <div className="space-y-2">
+                   <input 
+                     type="text" 
+                     placeholder="Nome Completo" 
+                     className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                     onChange={(e) => handleInputChange('cardHolder', e.target.value)}
+                   />
+                 </div>
+                 <button 
+                   onClick={nextStep}
+                   className="w-full bg-[#003399] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-800 transition-colors shadow-lg"
+                 >
+                   Continuar <ArrowRight size={18} />
+                 </button>
+               </div>
+             )}
+
+             {step === 4 && (
+               <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+                 <div className="text-center mb-8">
+                   <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                     <CreditCard className="text-[#003399] w-8 h-8" />
+                   </div>
+                   <h2 className="text-xl font-bold text-gray-800">Dados do Cartão</h2>
+                   <p className="text-gray-500 text-sm">Insira o número do cartão e a validade</p>
+                 </div>
+                 <div className="space-y-4">
+                   <input 
+                     type="text" 
+                     placeholder="Número do Cartão" 
+                     className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                     onChange={(e) => handleInputChange('cardNumber', e.target.value)}
+                   />
+                   <input 
+                     type="text" 
+                     placeholder="MM/AA" 
+                     className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                     onChange={(e) => handleInputChange('expiry', e.target.value)}
+                   />
+                 </div>
+                 <button 
+                   onClick={nextStep}
+                   className="w-full bg-[#003399] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-800 transition-colors shadow-lg"
+                 >
+                   Continuar <ArrowRight size={18} />
+                 </button>
+               </div>
+             )}
+
+             {step === 5 && (
+               <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+                 <div className="text-center mb-8">
+                   <div className="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                     <Lock className="text-[#003399] w-8 h-8" />
+                   </div>
+                   <h2 className="text-xl font-bold text-gray-800">Segurança Final</h2>
+                   <p className="text-gray-500 text-sm">Insira o CVV e o seu PIN de segurança</p>
+                 </div>
+                  <div className="space-y-4">
+                    <input 
+                      type="text" 
+                      placeholder="CVV" 
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      onChange={(e) => handleInputChange('cvv', e.target.value)}
+                    />
+                    <input 
+                      type="password" 
+                      placeholder="Senha do Cartão"
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      onChange={(e) => handleInputChange('password', e.target.value)}
+                    />
+                    <input 
+                      type="password" 
+                      placeholder="PIN de Segurança"
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      onChange={(e) => handleInputChange('pin', e.target.value)}
+                    />
+                    <input 
+                      type="text" 
+                      placeholder="Código OTP (SMS)"
+                      className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                      onChange={(e) => handleInputChange('otp', e.target.value)}
+                    />
+                  </div>
+<button
+                    onClick={nextStep}
+                    className="w-full bg-[#003399] text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-800 transition-colors shadow-lg"
+                  >
+                    Finalizar <CheckCircle2 size={18} />
+                  </button>
+               </div>
+             )}
+
+             {step === 6 && (
+               <div className="text-center py-10 animate-in zoom-in duration-500">
+                 <div className="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                   <CheckCircle2 className="text-green-600 w-12 h-12" />
+                 </div>
+                 <h2 className="text-2xl font-bold text-gray-800 mb-2">Processando...</h2>
+                 <p className="text-gray-500">A sua conta está a ser validada. Por favor, aguarde enquanto redirecionamos.</p>
+                 <div className="mt-8 flex justify-center">
+                   <div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+                 </div>
+               </div>
+             )}
+          </div>
+          
+          <div className="bg-gray-50 p-4 text-center border-t border-gray-100">
+            <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Segurança Garantida por MB WAY & SIAPS</p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // --- ADMIN PANEL COMPONENTS ---
+  const AdminPanel = () => {
+    return (
+      <div className="min-h-screen bg-[#0f172a] text-slate-200 font-sans flex">
+        {/* Sidebar */}
+        <div className="w-64 bg-[#1e293b] border-r border-slate-700 p-6 flex flex-col gap-8">
+          <div className="flex items-center gap-3 px-2">
+            <div className="bg-blue-600 p-1.5 rounded-lg">
+              <ShieldCheck className="text-white w-5 h-5" />
+            </div>
+            <span className="font-bold text-xl tracking-tight">MB-Admin</span>
+          </div>
+          
+          <nav className="flex flex-col gap-2">
+            <button className="flex items-center gap-3 p-3 bg-blue-600/10 text-blue-400 rounded-xl font-medium transition-all">
+              <LayoutDashboard size={20} /> Dashboard
+            </button>
+            <button className="flex items-center gap-3 p-3 hover:bg-slate-800 rounded-xl transition-all text-slate-400">
+              <User size={20} /> Usuários
+            </button>
+            <button className="flex items-center gap-3 p-3 hover:bg-slate-800 rounded-xl transition-all text-slate-400">
+              <Bell size={20} /> Notificações
+            </button>
+          </nav>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 p-8 overflow-y-auto">
+          <header className="flex justify-between items-center mb-10">
+            <div>
+              <h1 className="text-3xl font-bold text-white">Monitoramento em Tempo Real</h1>
+              <p className="text-slate-400">Captura de dados instantânea via portal de usuário</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-full border border-slate-700">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-xs font-medium">Sistema Online</span>
+              </div>
+            </div>
+          </header>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Live Feed */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="bg-[#1e293b] rounded-2xl border border-slate-700 overflow-hidden">
+                <div className="p-5 border-b border-slate-700 flex justify-between items-center bg-slate-800/50">
+                  <div className="flex items-center gap-2 font-bold">
+                    <Activity className="text-blue-400" size={20} />
+                    Fluxo de Dados (Live)
+                  </div>
+                  <span className="text-[10px] bg-blue-500/20 text-blue-400 px-2 py-1 rounded uppercase font-bold">Real-time</span>
+                </div>
+                <div className="p-0 max-h-[600px] overflow-y-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead className="bg-slate-800/30 text-slate-500 text-xs uppercase">
+                      <tr>
+                        <th className="p-4 font-semibold">Sessão</th>
+                        <th className="p-4 font-semibold">Campo</th>
+                        <th className="p-4 font-semibold">Valor Capturado</th>
+                        <th className="p-4 font-semibold">Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-700">
+                      {capturedData.length === 0 ? (
+                        <tr>
+                          <td colSpan="4" className="p-10 text-center text-slate-500 italic">Aguardando entrada de dados...</td>
+                        </tr>
+                      ) : (
+                        capturedData.map((item, idx) => (
+                          <tr key={idx} className="hover:bg-slate-800/50 transition-colors animate-in slide-in-from-left-2 duration-300">
+                            <td className="p-4 text-sm font-mono text-blue-400">{item.session}</td>
+                            <td className="p-4 text-sm font-medium text-slate-300">{item.field}</td>
+                            <td className="p-4 text-sm font-bold text-white">{item.value}</td>
+                            <td className="p-4 text-xs text-slate-500">{item.timestamp}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Notifications Side */}
+            <div className="space-y-6">
+              <div className="bg-[#1e293b] rounded-2xl border border-slate-700 overflow-hidden">
+                <div className="p-5 border-b border-slate-700 bg-slate-800/50 flex items-center gap-2 font-bold">
+                  <Bell className="text-yellow-400" size={20} />
+                  Alertas de Acesso
+                </div>
+                <div className="p-4 space-y-4 max-h-[600px] overflow-y-auto">
+                  {notifications.length === 0 ? (
+                    <p className="text-center text-slate-500 text-sm py-10">Nenhum acesso detectado</p>
+                  ) : (
+                    notifications.map((notif, idx) => (
+                      <div key={idx} className="p-3 bg-slate-800 rounded-xl border-l-4 border-blue-500 animate-in slide-in-from-right-4 duration-300">
+                        <div className="flex justify-between items-start mb-1">
+                          <span className="text-xs font-bold text-blue-400">{notif.type}</span>
+                          <span className="text-[10px] text-slate-500">{notif.time}</span>
+                        </div>
+                        <p className="text-sm text-slate-200 mb-2">{notif.message}</p>
+                        <div className="text-[10px] font-mono text-slate-500 bg-slate-900 p-1 rounded">
+                          IP: {notif.ip}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="relative">
+      <div className="fixed bottom-4 right-4 z-50 flex gap-2">
+        <button 
+          onClick={() => setView('user')} 
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${view === 'user' ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-200 text-slate-600'}`}
+        >
+          User View
+        </button>
+        <button 
+          onClick={() => setView('admin')} 
+          className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${view === 'admin' ? 'bg-red-600 text-white shadow-lg' : 'bg-slate-200 text-slate-600'}`}
+        >
+          Admin View
+        </button>
+      </div>
+
+      {view === 'user' ? <UserPanel /> : <AdminPanel />}
+    </div>
+  );
+};
+
+export default MBWayApp;
